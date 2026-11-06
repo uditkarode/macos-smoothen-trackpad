@@ -304,6 +304,10 @@ final class Engine: NSObject {
     let log: Bool
     let trace: Bool
     var tap: CFMachPort?
+    /// When off, every event passes straight through.
+    var enabled = true {
+        didSet { if !enabled { flushAll() } }
+    }
     private var link: CADisplayLink?
     private var lastTick = 0.0
     private var dumpedDock = false
@@ -383,7 +387,7 @@ final class Engine: NSObject {
             streams.forEach { $0.flush() }
             return pass
         }
-        if event.getIntegerValueField(.eventSourceUnixProcessID) == Int64(getpid()) { return pass }
+        if !enabled || event.getIntegerValueField(.eventSourceUnixProcessID) == Int64(getpid()) { return pass }
         return process(type: type, event: event) ? nil : pass
     }
 

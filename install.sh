@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds TrackpadSmooth, copies it to ~/Applications, and runs it at login (restarted if it exits).
+# Builds TrackpadSmooth, copies it to ~/Applications, and runs it at login (restarted if it crashes).
 set -e
 cd "${0:A:h}"
 ./build.sh
@@ -18,7 +18,7 @@ cat > $plist <<EOF
 <key>Label</key><string>local.trackpadsmooth</string>
 <key>ProgramArguments</key><array><string>$app/Contents/MacOS/TrackpadSmooth</string></array>
 <key>RunAtLoad</key><true/>
-<key>KeepAlive</key><true/>
+<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
 <key>ProcessType</key><string>Interactive</string>
 <key>StandardOutPath</key><string>$HOME/Library/Logs/TrackpadSmooth.log</string>
 <key>StandardErrorPath</key><string>$HOME/Library/Logs/TrackpadSmooth.log</string>

@@ -55,7 +55,8 @@ if let i = args.firstIndex(of: "--for"), i + 1 < args.count, let secs = Double(a
 }
 
 let app = NSApplication.shared
-app.setActivationPolicy(.prohibited)
+app.setActivationPolicy(.accessory)
+let menuBar = MenuBar(engine: engine)
 engine.startDisplayLink()
 NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
     engine.startDisplayLink()

@@ -25,7 +25,7 @@ cd macos-smoothen-trackpad
 ./install.sh
 ```
 
-Then turn on TrackpadSmooth in System Settings > Privacy & Security > Accessibility. It starts at login.
+Then turn on TrackpadSmooth in System Settings > Privacy & Security > Accessibility. It starts at login, and its menu bar icon turns smoothing on and off.
 
 The first build adds a code signing certificate named "TrackpadSmooth Local Signing" to your login keychain, so the Accessibility permission stays valid when you rebuild.
 
