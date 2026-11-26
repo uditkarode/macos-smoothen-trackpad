@@ -88,7 +88,6 @@ final class DeltaStream: TimedStream {
     private var total: [Double]
     private var sent: [Double]
     private var anchor: Real?
-    private var template: CGEvent?
     private(set) var realCount = 0, sentCount = 0
 
     init(name: String, fields: [Field], isChanged: @escaping (CGEvent) -> Bool) {
@@ -113,29 +112,27 @@ final class DeltaStream: TimedStream {
     func tick(_ tau: Double) {
         while let head = queue.first, head.time <= tau {
             queue.removeFirst()
-            if head.changed {
-                template = head.event
-            } else {
-                send(head.event, upTo: head.total, timestamp: head.event.timestamp)
-            }
+            if !head.changed { send(head.event, upTo: head.total, timestamp: head.event.timestamp) }
             anchor = head
         }
         guard let a = anchor else { return }
         if let next = queue.first {
+            // Each piece is a copy of the "changed" event on either side of it. If neither side is one,
+            // for example between the end of one scroll and the start of the next, the movement goes out with `next`.
+            guard let base = next.changed ? next.event : a.changed ? a.event : nil else { return }
             let f = next.time > a.time ? min(max((tau - a.time) / (next.time - a.time), 0), 1) : 0
             let target = zip(a.total, next.total).map { $0 + ($1 - $0) * f }
             let (t0, t1) = (a.event.timestamp, next.event.timestamp)
             let ts = t1 > t0 ? t0 + CGEventTimestamp(Double(t1 - t0) * f) : t0
-            if let t = next.changed ? next.event : template { send(t, upTo: target, timestamp: ts) }
-        } else if a.total != sent, let t = template {
-            send(t, upTo: a.total, timestamp: a.event.timestamp)
+            send(base, upTo: target, timestamp: ts)
+        } else if a.changed, a.total != sent {
+            send(a.event, upTo: a.total, timestamp: a.event.timestamp)
         }
     }
 
     func flush() {
         tick(.infinity)
         anchor = nil
-        template = nil
     }
 
     private func send(_ base: CGEvent, upTo target: [Double], timestamp: CGEventTimestamp) {
